@@ -17,7 +17,7 @@ export async function pickPattern(source: Job['source'], initial: PatternOptions
     const caseButton = { iconPath: new vscode.ThemeIcon('case-sensitive'), tooltip: 'Toggle case sensitivity' };
     const inverseButton = { iconPath: new vscode.ThemeIcon('exclude'), tooltip: 'Toggle inverse match' };
     const contextButton = { iconPath: new vscode.ThemeIcon('list-selection'), tooltip: 'Set context lines before / after' };
-    pick.buttons = [regexButton, caseButton, inverseButton, contextButton];
+    pick.buttons = options.ignoreAccents ? [caseButton, inverseButton, contextButton] : [regexButton, caseButton, inverseButton, contextButton];
     pick.placeholder = 'Enter a pattern; Enter filters, Esc cancels';
     pick.ignoreFocusOut = true;
     // Results are already filtered by the worker, not by QuickPick fuzzy search.
@@ -28,7 +28,8 @@ export async function pickPattern(source: Job['source'], initial: PatternOptions
         clearTimeout(timer); job?.cancel(); generation++;
         const current = generation;
         options.pattern = pick.value;
-        pick.title = `${label} · ${options.regex ? 'Regex' : 'Text'} · ${options.caseSensitive ? 'Case sensitive' : 'Ignore case'} · ${options.invert ? 'Exclude' : 'Keep'} · Context ${options.before}/${options.after}`;
+        if (options.ignoreAccents) { options.regex = true; }
+        pick.title = `${label} · ${options.regex ? 'Regex' : 'Text'} · ${options.ignoreAccents ? 'Ignore accents · ' : ''}${options.caseSensitive ? 'Case sensitive' : 'Ignore case'} · ${options.invert ? 'Exclude' : 'Keep'} · Context ${options.before}/${options.after}`;
         pick.busy = false;
         valid = false;
         if (!pick.value) {
@@ -67,10 +68,10 @@ export async function pickPattern(source: Job['source'], initial: PatternOptions
         listeners.push(pick.onDidChangeValue(refresh), pick.onDidHide(() => { if (!suspended) { finish(); } }),
             pick.onDidAccept(() => {
                 const selected = pick.selectedItems[0];
-                if (selected?.history) { options.regex = selected.history.regex; pick.value = selected.history.pattern; refresh(); }
+                if (selected?.history) { options.regex = options.ignoreAccents ? true : selected.history.regex; pick.value = selected.history.pattern; refresh(); }
                 else if (valid && pick.value) { finish({ ...options, pattern: pick.value }); }
             }), pick.onDidTriggerButton(button => {
-                if (button === regexButton) { options.regex = !options.regex; }
+                if (button === regexButton && !options.ignoreAccents) { options.regex = !options.regex; }
                 if (button === caseButton) { options.caseSensitive = !options.caseSensitive; }
                 if (button === inverseButton) { options.invert = !options.invert; }
                 if (button === contextButton) {

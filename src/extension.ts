@@ -113,6 +113,8 @@ export function activate(context: vscode.ExtensionContext) {
     register('extension.filterLineByInputRegex', (target, options) => run(target, { regex: true }, options));
     register('extension.filterLineByNotContainInputString', (target, options) => run(target, { invert: true }, options));
     register('extension.filterLineByNotMatchInputRegex', (target, options) => run(target, { regex: true, invert: true }, options));
+    register('extension.filterLineByInputRegexIgnoreAccents', (target, options) => run(target, { regex: true, ignoreAccents: true }, options));
+    register('extension.filterLineByNotMatchInputRegexIgnoreAccents', (target, options) => run(target, { regex: true, invert: true, ignoreAccents: true }, options));
     register('extension.filterLineByConfigFile', target => run(target, {}, undefined, true));
     register('filterLine.savedPresets', target => run(target, {}, undefined, false, true));
     register('extension.filterLineBy', async target => {

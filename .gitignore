@@ -3,3 +3,6 @@ node_modules
 .vscode-test/
 *.vsix
 .performance/
+backup/
+.tmp/
+.npm-cache/

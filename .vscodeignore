@@ -19,3 +19,6 @@ img/**
 demo.zip
 publish.sh
 .performance/**
+.npm-cache/**
+.tmp/**
+backup/**

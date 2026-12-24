@@ -2,7 +2,7 @@
   "name": "filter-line",
   "displayName": "Filter Line",
   "description": "Filter line by strings or regular expressions",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "publisher": "everettjf",
   "license": "MIT",
   "engines": {
@@ -30,6 +30,14 @@
       {
         "command": "extension.filterLineByNotMatchInputRegex",
         "title": "Filter Line By Not Match Input Regex"
+      },
+      {
+        "command": "extension.filterLineByInputRegexIgnoreAccents",
+        "title": "Filter Line By Input Regex (Ignore Accents)"
+      },
+      {
+        "command": "extension.filterLineByNotMatchInputRegexIgnoreAccents",
+        "title": "Filter Line By Not Match Input Regex (Ignore Accents)"
       },
       {
         "command": "extension.filterLineByConfigFile",

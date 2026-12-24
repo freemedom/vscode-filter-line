@@ -1,13 +1,16 @@
+import { fold, foldPattern } from './fold';
+
 export interface PatternOptions {
     pattern: string;
     regex: boolean;
     caseSensitive: boolean;
     invert: boolean;
+    ignoreAccents: boolean;
     before: number;
     after: number;
 }
 export const defaults: PatternOptions = {
-    pattern: '', regex: false, caseSensitive: true, invert: false, before: 0, after: 0,
+    pattern: '', regex: false, caseSensitive: true, invert: false, ignoreAccents: false, before: 0, after: 0,
 };
 export type Matcher = (line: string) => string | undefined;
 export interface Preset { name: string; config: unknown }
@@ -41,13 +44,19 @@ export function patternMatcher(options: PatternOptions): Matcher {
     for (const key of ['regex', 'caseSensitive', 'invert'] as const) {
         if (typeof options[key] !== 'boolean') { throw new Error(`${key} must be a boolean`); }
     }
+    if (options.ignoreAccents !== undefined && typeof options.ignoreAccents !== 'boolean') {
+        throw new Error('ignoreAccents must be a boolean');
+    }
     contextCount(options.before, 'before');
     contextCount(options.after, 'after');
-    const needle = options.caseSensitive ? options.pattern : options.pattern.toLowerCase();
-    const expression = options.regex ? regex(options.pattern, options.caseSensitive ? '' : 'i', 'pattern') : undefined;
+    const ignoreAccents = options.ignoreAccents === true;
+    const pattern = ignoreAccents ? foldPattern(options.pattern, options.caseSensitive) : options.pattern;
+    const needle = options.caseSensitive ? pattern : pattern.toLowerCase();
+    const expression = options.regex ? regex(pattern, options.caseSensitive ? '' : 'i', 'pattern') : undefined;
     return line => {
-        const matches = expression ? expression.test(line) :
-            (options.caseSensitive ? line : line.toLowerCase()).includes(needle);
+        const haystack = ignoreAccents ? fold(line, options.caseSensitive) : line;
+        const matches = expression ? expression.test(haystack) :
+            (options.caseSensitive ? haystack : haystack.toLowerCase()).includes(needle);
         return matches !== options.invert ? line : undefined;
     };
 }

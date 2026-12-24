@@ -2,6 +2,9 @@
 All notable changes to the "filter-line" extension will be documented in this file.
 
 
+## [3.0.1]
+- Add regex commands that ignore accents, including œ/æ ligatures, while keeping the original case switch and original output text.
+
 ## [3.0.0]
 - Linear chunk scanning and context buffering; bounded preview transfer, reproducible performance budgets and a CI performance gate.
 - Live sampled previews with regex, case, inverse and context controls.
